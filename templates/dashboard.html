@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pothole Registry</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --sky: #a8dcff;
+            --lavender: #c3b1ff;
+            --peach: #ffcfbd;
+            --rose: #ffb6dc;
+            --ink: #2b2545;
+            --muted: #7b7497;
+            --glass: rgba(255, 255, 255, 0.55);
+            --glass-strong: rgba(255, 255, 255, 0.8);
+            --glass-edge: rgba(255, 255, 255, 0.85);
+            --violet: #7c5cff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', system-ui, sans-serif;
+            color: var(--ink);
+            min-height: 100vh;
+            background: linear-gradient(160deg, #f3efff 0%, #eaf6ff 50%, #fff0ea 100%);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+
+        /* ---------- Drifting colour clouds (the one animated moment) ---------- */
+        .clouds { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .cloud {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: .7;
+            animation: drift 26s ease-in-out infinite alternate;
+        }
+        .cloud.a { width: 520px; height: 520px; background: var(--lavender); top: -140px; left: -120px; }
+        .cloud.b { width: 460px; height: 460px; background: var(--sky); top: 18%; right: -140px; animation-duration: 32s; }
+        .cloud.c { width: 500px; height: 500px; background: var(--peach); bottom: -160px; left: 22%; animation-duration: 29s; }
+        .cloud.d { width: 300px; height: 300px; background: var(--rose); bottom: 12%; right: 12%; opacity: .5; animation-duration: 35s; }
+
+        @keyframes drift {
+            from { transform: translate(0, 0) scale(1); }
+            to   { transform: translate(60px, 40px) scale(1.12); }
+        }
+
+        @media (prefers-reduced-motion: reduce) { .cloud { animation: none; } }
+
+        .page { position: relative; z-index: 1; width: 92%; max-width: 1300px; margin: 0 auto; padding: 56px 0 64px; }
+
+        /* ---------- Hero ---------- */
+        .hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 28px;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+
+        h1 {
+            font-family: 'Fraunces', serif;
+            font-weight: 400;
+            font-size: clamp(38px, 6vw, 68px);
+            line-height: 1.04;
+            letter-spacing: -0.025em;
+        }
+
+        .subtitle { margin-top: 12px; color: var(--muted); font-size: 16px; max-width: 44ch; }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font: 600 15px 'DM Sans', sans-serif;
+            color: #fff;
+            padding: 14px 26px;
+            border: 0;
+            border-radius: 999px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #8a6bff, #c46bff 60%, #ff8fc7);
+            box-shadow: 0 10px 30px -8px rgba(124, 92, 255, .6);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -8px rgba(124, 92, 255, .7); }
+
+        /* ---------- Glass surfaces ---------- */
+        .glass {
+            background: var(--glass);
+            -webkit-backdrop-filter: blur(22px) saturate(1.4);
+            backdrop-filter: blur(22px) saturate(1.4);
+            border: 1px solid var(--glass-edge);
+            box-shadow: 0 20px 50px -20px rgba(90, 70, 160, .28), inset 0 1px 0 rgba(255,255,255,.9);
+        }
+
+        .stats { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+        .stat { border-radius: 24px; padding: 20px 28px; min-width: 200px; }
+        .stat strong {
+            display: block;
+            font: 400 42px/1 'Fraunces', serif;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat span { color: var(--muted); font-size: 14px; }
+
+        .panel { border-radius: 28px; overflow: hidden; }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 22px 28px;
+            flex-wrap: wrap;
+        }
+        .toolbar h2 { font: 400 22px 'Fraunces', serif; }
+
+        .search {
+            width: min(320px, 100%);
+            padding: 11px 18px;
+            border-radius: 999px;
+            border: 1px solid var(--glass-edge);
+            background: var(--glass-strong);
+            font: 400 14px 'DM Sans', sans-serif;
+            color: var(--ink);
+        }
+        .search::placeholder { color: #a39cbc; }
+
+        .table-scroll { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 880px; }
+
+        th {
+    text-align: left;
+    padding: 10px 28px;
+    font-size: 13px;
+    font-weight: 600;      /* was 500 */
+    color: #3a3160;        /* was var(--muted), now a darker purple-ink */
+    white-space: nowrap;
+}
+
+        td { padding: 14px 28px; vertical-align: middle; font-size: 15px; border-top: 1px solid rgba(124, 92, 255, .1); }
+        tbody tr { transition: background .2s ease; }
+        tbody tr:hover { background: rgba(255, 255, 255, .55); }
+
+        .id {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(124, 92, 255, .12);
+            color: var(--violet);
+            font-weight: 600;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .thumbnail {
+            width: 88px;
+            height: 62px;
+            object-fit: cover;
+            display: block;
+            border-radius: 16px;
+            border: 2px solid #fff;
+            background: #ece8fb;
+            box-shadow: 0 8px 20px -8px rgba(90, 70, 160, .45);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+        a:hover > .thumbnail, a:focus-visible > .thumbnail {
+            transform: scale(1.08) rotate(-1.5deg);
+            box-shadow: 0 14px 28px -8px rgba(90, 70, 160, .55);
+        }
+
+        .no-data {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            color: var(--muted);
+            background: rgba(255, 255, 255, .7);
+        }
+        .no-data.pending { background: rgba(195, 177, 255, .3); color: #5a3fd1; }
+
+        .measurement { font-variant-numeric: tabular-nums; font-weight: 500; }
+        .measurement.depth {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-weight: 600;
+            color: #b4325f;
+            background: linear-gradient(135deg, rgba(255, 207, 189, .7), rgba(255, 182, 220, .6));
+        }
+
+        .btn-secondary {
+            font: 600 13px 'DM Sans', sans-serif;
+            color: var(--violet);
+            background: var(--glass-strong);
+            border: 1px solid rgba(124, 92, 255, .25);
+            padding: 8px 18px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background .2s ease, color .2s ease;
+        }
+        .btn-secondary:hover { background: var(--violet); color: #fff; }
+
+        .empty { text-align: center; padding: 64px 24px; color: var(--muted); }
+        .empty strong { display: block; font: 400 22px 'Fraunces', serif; color: var(--ink); margin-bottom: 6px; }
+
+        @media (max-width: 720px) {
+            .page { padding-top: 36px; }
+            .toolbar, th, td { padding-left: 18px; padding-right: 18px; }
+            .stat { flex: 1; min-width: 150px; padding: 16px 20px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% set ns = namespace(pending=0) %}
+    {% for pothole in potholes %}
+        {% if not pothole[6] or not pothole[7] %}{% set ns.pending = ns.pending + 1 %}{% endif %}
+    {% endfor %}
+
+    <div class="clouds" aria-hidden="true">
+        <div class="cloud a"></div><div class="cloud b"></div><div class="cloud c"></div><div class="cloud d"></div>
+    </div>
+
+    <div class="page">
+
+        <header class="hero">
+            <div>
+                <h1>Pothole registry</h1>
+                <p class="subtitle">Every logged road defect, with its measurements, photo and scans in one calm place.</p>
+            </div>
+            <button type="button" class="btn-primary" id="addfile" onclick="submit()">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                Add pothole data
+            </button>
+        </header>
+
+        <section class="stats">
+            <div class="stat glass"><strong>{{ potholes|length }}</strong><span>Records logged</span></div>
+            <div class="stat glass"><strong>{{ ns.pending }}</strong><span>Waiting on a 2D or 3D scan</span></div>
+        </section>
+
+        <section class="panel glass">
+            <div class="toolbar">
+                <h2>All records</h2>
+                <input type="search" class="search" id="search" placeholder="Filter by ID or measurement" aria-label="Filter records">
+            </div>
+
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Photo</th>
+                            <th>2D scan</th>
+                            <th>3D mesh</th>
+                            <th>Length</th>
+                            <th>Width</th>
+                            <th>Depth</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="rows">
+                    {% for pothole in potholes %}
+                        <tr>
+                            <td><span class="id">#{{ pothole[0] }}</span></td>
+
+                            <td>
+                                {% if pothole[5] %}
+                                    <a href="{{ pothole[5] }}" target="_blank" title="View full photo">
+                                        <img src="https://drive.google.com/thumbnail?id={{ pothole[5].split('id=')[1] }}" class="thumbnail" alt="Photo of pothole {{ pothole[0] }}">
+                                    </a>
+                                {% else %}
+                                    <span class="no-data">No photo</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if pothole[6] %}
+                                    <a href="{{ pothole[6] }}" target="_blank" title="View 2D scan">
+                                        <img src="https://drive.google.com/thumbnail?id={{ pothole[6].split('id=')[1] }}" class="thumbnail" alt="2D scan of pothole {{ pothole[0] }}">
+                                    </a>
+                                {% else %}
+                                    <span class="no-data pending">Pending</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if pothole[7] %}
+                                    <a href="{{ pothole[7] }}" target="_blank" title="View 3D mesh">
+                                        <img src="https://drive.google.com/thumbnail?id={{ pothole[7].split('id=')[1] }}" class="thumbnail" alt="3D mesh of pothole {{ pothole[0] }}">
+                                    </a>
+                                {% else %}
+                                    <span class="no-data pending">Pending</span>
+                                {% endif %}
+                            </td>
+
+                            <td><span class="measurement">{{ pothole[1] }}</span></td>
+                            <td><span class="measurement">{{ pothole[2] }}</span></td>
+                            <td><span class="measurement depth">{{ pothole[3] }}</span></td>
+
+                            <td>
+                                <button class="btn-secondary" onclick="view({{ pothole[0] }})">Inspect</button>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="8">
+                                <div class="empty">
+                                    <strong>No potholes registered yet</strong>
+                                    Add the first pothole data set to start the registry.
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+    function submit() {
+        window.location.href = "/Add";
+    }
+
+    async function view(id) {
+        try {
+            const response = await fetch("/view", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ id: id })
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to load Pothole details.");
+            }
+
+            const data = await response.json();
+            console.log(data);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    // Client-side filter for the table rows
+    document.getElementById("search").addEventListener("input", function (e) {
+        const q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll("#rows tr").forEach(function (row) {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+        });
+    });
+</script>
+
+</body>
+</html>
